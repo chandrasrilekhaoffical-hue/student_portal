@@ -1,0 +1,37 @@
+import sqlite3
+
+conn = sqlite3.connect('student_portal.db')
+c = conn.cursor()
+
+# Users table
+c.execute('''
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    role TEXT NOT NULL
+)
+''')
+
+# Marks table
+c.execute('''
+CREATE TABLE IF NOT EXISTS marks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER,
+    subject TEXT,
+    marks INTEGER,
+    FOREIGN KEY(student_id) REFERENCES users(id)
+)
+''')
+
+# Create an admin user
+from werkzeug.security import generate_password_hash
+admin_password = generate_password_hash("admin123")
+c.execute("INSERT OR IGNORE INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+          ("Admin", "admin@example.com", admin_password, "admin"))
+
+conn.commit()
+conn.close()
+
+print("Database created with admin user.")
